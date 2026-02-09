@@ -10,7 +10,8 @@
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx src/index.ts"
+    "db:seed": "tsx src/index.ts",
+    "db:seed-example-decks": "tsx src/seed-example-decks.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.37.3",

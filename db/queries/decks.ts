@@ -10,6 +10,17 @@ export async function listDecksByUserId(userId: string) {
     .orderBy(desc(decksTable.updatedAt));
 }
 
+export async function getDeckByIdForUser(deckId: number, userId: string) {
+  const [deck] = await db
+    .select()
+    .from(decksTable)
+    .where(eq(decksTable.id, deckId))
+    .limit(1);
+
+  if (!deck || deck.userId !== userId) return null;
+  return deck;
+}
+
 export async function insertDeckReturningId(
   deck: typeof decksTable.$inferInsert
 ) {
@@ -18,4 +29,14 @@ export async function insertDeckReturningId(
     .values(deck)
     .returning({ id: decksTable.id });
   return row;
+}
+
+export async function updateDeckById(
+  deckId: number,
+  updates: { title?: string; description?: string | null }
+) {
+  return db
+    .update(decksTable)
+    .set({ ...updates, updatedAt: new Date() })
+    .where(eq(decksTable.id, deckId));
 }

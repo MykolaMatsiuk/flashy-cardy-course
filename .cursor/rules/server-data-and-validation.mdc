@@ -1,0 +1,28 @@
+---
+description: Data retrieval, mutations, and validation conventions
+alwaysApply: true
+---
+
+# Server Data Access & Validation
+
+- **Data retrieval via Server Components only**
+  - All reads from the database or other persistent backends must be done in **React Server Components** (RSCs) or other server-only code.
+  - Do **not** perform data fetching directly in client components.
+
+- **Writes via Server Actions only**
+  - All **inserts**, **updates**, and **deletes** to our database must go through **Next.js Server Actions** (or equivalent server-only mutation handlers).
+  - Client components may only **invoke** these server actions, never talk to the database directly.
+
+- **Zod for all input validation**
+  - Every server action must validate its inputs using **Zod**.
+  - Define a Zod schema for each payload and call `schema.parse(...)` (or `safeParse` with explicit error handling) before performing any side effects.
+
+- **Typed inputs for server actions (no `FormData` types)**
+  - All server actions must have **explicit TypeScript types** for their parameters derived from Zod (e.g. `type Payload = z.infer<typeof payloadSchema>`).
+  - Do **not** type server action parameters as `FormData`. You may read from `FormData` in the action, but must immediately transform and validate into a Zod-typed object.
+
+- **End-to-end pattern**
+  - Define Zod schemas in a shared module.
+  - Use those schemas to derive TypeScript types for server action parameters.
+  - In server actions, convert any raw inputs (e.g. `FormData`, query params, JSON bodies) into plain objects, validate with Zod, and only then call Drizzle/DB code.
+

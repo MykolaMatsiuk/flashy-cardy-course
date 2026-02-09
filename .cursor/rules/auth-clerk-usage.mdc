@@ -1,0 +1,31 @@
+---
+description: Authentication and data access rules using Clerk
+alwaysApply: true
+---
+
+# Authentication & Data Access with Clerk
+
+- **Auth provider**: All authentication and user identity are handled exclusively by **Clerk**.
+- **User identity source**: Always derive the current user from Clerk (e.g. `auth()`, `currentUser()`, Clerk React hooks), never from untrusted client input such as request bodies, query params, or headers.
+
+## Data Ownership & Access Control
+
+- **User-owned data only**: Users must only be able to access, modify, or delete records that belong to **their own account**.
+- **Mandatory ownership filters**:
+  - When querying with Drizzle, always include a filter tying records to the authenticated user's identifier from Clerk (e.g. `userId`).
+  - Never rely solely on IDs provided by the client to determine access; always combine them with the authenticated user's `userId`.
+- **No cross-user access**:
+  - Never return or operate on data where `userId` (or equivalent owner field) does not match the authenticated Clerk user.
+  - Do not expose endpoints or queries that can bypass these ownership checks.
+
+## Implementation Guidelines
+
+- **Server-side checks first**:
+  - Perform authorization/ownership checks on the **server**, even if the UI also hides data client-side.
+  - Treat all client-provided identifiers as untrusted; verify ownership before returning data.
+- **Consistent schema usage**:
+  - Ensure tables that store user-specific data include a clear owner field (e.g. `userId` from Clerk) and use it in all Drizzle queries.
+- **Multi-tenant safety**:
+  - Avoid any "admin-like" access patterns unless explicitly implementing an admin feature with stricter rules.
+  - For bulk or list queries, always scope results by the current user's `userId` (or tenant key derived from Clerk).
+

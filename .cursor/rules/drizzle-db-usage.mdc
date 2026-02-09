@@ -1,0 +1,14 @@
+---
+description: Enforce using Drizzle schema and query APIs for all database access
+alwaysApply: true
+---
+
+# Database Access with Drizzle
+
+- **Always use the Drizzle schema** defined in files like `src/db/schema.ts` for all database interactions.
+- **Never write raw SQL** or access the database through ad-hoc clients that bypass Drizzle.
+- **Use Drizzle's query builder and helpers** (e.g. `db.select().from(...)`, `db.insert(...)`, `eq`, `and`) instead of manual query strings.
+- **Keep schema changes centralized** in the Drizzle schema files and migrate code to use the updated schema types rather than inline field names.
+
+This ensures type safety, consistent schema usage, and easier refactoring across the codebase.
+

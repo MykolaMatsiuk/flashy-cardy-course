@@ -4,7 +4,14 @@ alwaysApply: true
 
 # shadcn UI Usage
 
-This project uses **shadcn UI** for all UI elements. Always use shadcn UI components instead of creating custom UI components from scratch.
+## Mandatory Policy
+
+**Only shadcn UI components may be used for UI in this project.**
+
+- **Do not create custom UI components.** Buttons, inputs, cards, dialogs, selects, toggles, and any other interactive or presentational UI must come from shadcn UI.
+- **Do not build UI from raw HTML/JSX** (e.g. custom `<button>`, `<input>`, styled `<div>` layouts that act as components). Use the corresponding shadcn component instead.
+- If a shadcn component does not exist for what you need, **add it** via `npx shadcn@latest add <component>`—do not implement a custom alternative.
+- Styling and behavior may be customized via props, `className`, or composition of shadcn components only.
 
 ## Initialization
 
@@ -24,9 +31,8 @@ npx shadcn@latest add button
 
 Replace `button` with the name of the component you need (e.g., `card`, `dialog`, `input`, `select`, etc.).
 
-## Best Practices
+## Usage
 
-- Always check if a shadcn UI component exists before creating a custom component
-- Use shadcn UI components as the foundation and customize them as needed
-- Follow shadcn UI's component API and patterns when using components
-- Import components from `@/components/ui/` (or the configured components directory)
+- Use **only** components from `@/components/ui/` (or the configured components directory).
+- Do not introduce new custom UI components; add and use shadcn UI components instead.
+- Follow shadcn UI's component API and patterns. Customize via props and styling, not by replacing with custom implementations.

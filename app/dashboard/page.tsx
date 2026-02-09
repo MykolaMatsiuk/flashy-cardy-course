@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { listDecksByUserId, getCardCountsByDeckIds } from "@/db/queries";
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 
 export default async function DashboardPage() {
   const { userId } = await auth();
@@ -38,22 +37,21 @@ export default async function DashboardPage() {
             </Card>
           ) : (
             decks.map(deck => (
-              <Card key={deck.id} className="flex flex-col">
-                <CardHeader>
-                  <CardTitle className="line-clamp-1">{deck.title}</CardTitle>
-                  {deck.description && (
-                    <CardDescription className="line-clamp-2">{deck.description}</CardDescription>
-                  )}
-                </CardHeader>
-                <CardFooter className="mt-auto flex items-center justify-between border-t pt-4">
-                  <span className="text-sm text-muted-foreground">
-                    {cardCounts.get(deck.id) ?? 0} cards
-                  </span>
-                  <Button asChild variant="secondary" size="sm">
-                    <Link href={`/dashboard/decks/${deck.id}`}>Open</Link>
-                  </Button>
-                </CardFooter>
-              </Card>
+              <Link key={deck.id} href={`/decks/${deck.id}`} className="block">
+                <Card className="flex flex-col transition-colors hover:bg-zinc-800/80 cursor-pointer h-full">
+                  <CardHeader>
+                    <CardTitle className="line-clamp-1">{deck.title}</CardTitle>
+                    {deck.description && (
+                      <CardDescription className="line-clamp-2">{deck.description}</CardDescription>
+                    )}
+                  </CardHeader>
+                  <CardFooter className="mt-auto flex items-center border-t pt-4">
+                    <span className="text-sm text-muted-foreground">
+                      {cardCounts.get(deck.id) ?? 0} cards
+                    </span>
+                  </CardFooter>
+                </Card>
+              </Link>
             ))
           )}
         </div>

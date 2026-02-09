@@ -1,5 +1,9 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import { listDecksByUserId, getCardCountsByDeckIds } from "@/db/queries";
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 export default async function DashboardPage() {
   const { userId } = await auth();
@@ -7,6 +11,10 @@ export default async function DashboardPage() {
   if (!userId) {
     redirect("/");
   }
+
+  const decks = await listDecksByUserId(userId);
+  const deckIds = decks.map(d => d.id);
+  const cardCounts = await getCardCountsByDeckIds(deckIds);
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col px-4 py-8 sm:px-6 lg:px-8">
@@ -17,6 +25,38 @@ export default async function DashboardPage() {
         <p className="mt-2 text-zinc-400">
           Welcome back. Manage your decks and study sessions from here.
         </p>
+
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {decks.length === 0 ? (
+            <Card className="sm:col-span-2 lg:col-span-3">
+              <CardHeader>
+                <CardTitle>No decks yet</CardTitle>
+                <CardDescription>
+                  Create a deck to start adding flashcards and studying.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          ) : (
+            decks.map(deck => (
+              <Card key={deck.id} className="flex flex-col">
+                <CardHeader>
+                  <CardTitle className="line-clamp-1">{deck.title}</CardTitle>
+                  {deck.description && (
+                    <CardDescription className="line-clamp-2">{deck.description}</CardDescription>
+                  )}
+                </CardHeader>
+                <CardFooter className="mt-auto flex items-center justify-between border-t pt-4">
+                  <span className="text-sm text-muted-foreground">
+                    {cardCounts.get(deck.id) ?? 0} cards
+                  </span>
+                  <Button asChild variant="secondary" size="sm">
+                    <Link href={`/dashboard/decks/${deck.id}`}>Open</Link>
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))
+          )}
+        </div>
       </div>
     </div>
   );

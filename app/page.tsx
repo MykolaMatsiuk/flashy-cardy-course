@@ -1,21 +1,12 @@
 import { auth } from "@clerk/nextjs/server";
-import {
-  SignedOut,
-  SignInButton,
-  SignUpButton,
-} from "@clerk/nextjs";
+import { SignedOut, SignInButton, SignUpButton } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function Home() {
   const { userId } = await auth();
+
   if (userId) {
     redirect("/dashboard");
   }
@@ -33,12 +24,12 @@ export default async function Home() {
         </CardHeader>
         <CardContent className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center sm:gap-4">
           <SignedOut>
-            <SignInButton mode="modal">
+            <SignInButton mode="modal" forceRedirectUrl="/dashboard">
               <Button variant="outline" size="lg">
                 Sign in
               </Button>
             </SignInButton>
-            <SignUpButton mode="modal">
+            <SignUpButton mode="modal" forceRedirectUrl="/dashboard">
               <Button size="lg">Sign up</Button>
             </SignUpButton>
           </SignedOut>

@@ -1,7 +1,7 @@
-import { boolean, integer, pgTable, timestamp, varchar } from 'drizzle-orm/pg-core';
+import { boolean, integer, pgTable, timestamp, varchar } from "drizzle-orm/pg-core";
 
 // Decks created by a Clerk-authenticated user
-export const decksTable = pgTable('decks', {
+export const decksTable = pgTable("decks", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   // Clerk user ID (e.g. "user_123...")
   userId: varchar({ length: 255 }).notNull(),
@@ -13,11 +13,11 @@ export const decksTable = pgTable('decks', {
 });
 
 // Individual flashcards associated with a deck
-export const cardsTable = pgTable('cards', {
+export const cardsTable = pgTable("cards", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   deckId: integer()
     .notNull()
-    .references(() => decksTable.id, { onDelete: 'cascade' }),
+    .references(() => decksTable.id, { onDelete: "cascade" }),
   // Front of the card, e.g. "Dog" or a question prompt
   front: varchar({ length: 512 }).notNull(),
   // Back of the card, e.g. "Anjing" or the answer
@@ -27,4 +27,3 @@ export const cardsTable = pgTable('cards', {
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
-

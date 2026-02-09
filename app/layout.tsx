@@ -40,12 +40,12 @@ export default function RootLayout({
             <div className="text-sm font-medium text-zinc-200">Flashy Cardy Course</div>
             <nav className="flex items-center gap-3">
               <SignedOut>
-                <SignInButton mode="modal">
+                <SignInButton mode="modal" forceRedirectUrl="/dashboard">
                   <Button variant="outline" size="sm">
                     Sign in
                   </Button>
                 </SignInButton>
-                <SignUpButton mode="modal">
+                <SignUpButton mode="modal" forceRedirectUrl="/dashboard">
                   <Button size="sm">Sign up</Button>
                 </SignUpButton>
               </SignedOut>

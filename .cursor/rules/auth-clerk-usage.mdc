@@ -1,5 +1,4 @@
 ---
-description: Authentication and data access rules using Clerk
 alwaysApply: true
 ---
 
@@ -28,4 +27,3 @@ alwaysApply: true
 - **Multi-tenant safety**:
   - Avoid any "admin-like" access patterns unless explicitly implementing an admin feature with stricter rules.
   - For bulk or list queries, always scope results by the current user's `userId` (or tenant key derived from Clerk).
-

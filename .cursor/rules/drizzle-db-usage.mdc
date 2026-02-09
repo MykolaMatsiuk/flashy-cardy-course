@@ -1,5 +1,4 @@
 ---
-description: Enforce using Drizzle schema and query APIs for all database access
 alwaysApply: true
 ---
 
@@ -10,5 +9,12 @@ alwaysApply: true
 - **Use Drizzle's query builder and helpers** (e.g. `db.select().from(...)`, `db.insert(...)`, `eq`, `and`) instead of manual query strings.
 - **Keep schema changes centralized** in the Drizzle schema files and migrate code to use the updated schema types rather than inline field names.
 
-This ensures type safety, consistent schema usage, and easier refactoring across the codebase.
+## Data access via `db/queries`
 
+- **All data fetching and mutations** must go through **helper functions** (queries and mutations) defined in the **`db/queries`** directory.
+- **Do not** call Drizzle (`db.select()`, `db.insert()`, etc.) directly from Server Components, Server Actions, or API routes. Instead, call the appropriate helper from `db/queries`.
+- **Do not** create user table and all stuff related to users, users are managed by clerk.
+- **Define queries** (reads) and **mutations** (inserts, updates, deletes) as named functions in `db/queries`, using the Drizzle schema and query builder inside those helpers only.
+- **Keep** each query/mutation focused and reusable; compose or re-export as needed from index files in `db/queries`.
+
+This ensures type safety, consistent schema usage, a single place for all DB logic, and easier refactoring across the codebase.

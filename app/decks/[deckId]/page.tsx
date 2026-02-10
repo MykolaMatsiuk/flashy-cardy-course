@@ -65,7 +65,14 @@ export default async function DeckPage({ params }: PageProps) {
 
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-zinc-50">Cards</h2>
-          <AddCardDialog deckId={deckId} />
+          <div className="flex items-center gap-2">
+            {cards.length > 0 && (
+              <Button asChild>
+                <Link href={`/decks/${deckId}/study`}>Study Deck</Link>
+              </Button>
+            )}
+            <AddCardDialog deckId={deckId} />
+          </div>
         </div>
         {cards.length === 0 ? (
           <Card>

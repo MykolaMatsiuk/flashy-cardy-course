@@ -40,3 +40,7 @@ export async function updateDeckById(
     .set({ ...updates, updatedAt: new Date() })
     .where(eq(decksTable.id, deckId));
 }
+
+export async function deleteDeckById(deckId: number) {
+  return db.delete(decksTable).where(eq(decksTable.id, deckId));
+}

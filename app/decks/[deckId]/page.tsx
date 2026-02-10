@@ -8,6 +8,7 @@ import { AddCardDialog } from "./components/AddCardDialog";
 import { EditDeckDialog } from "./components/EditDeckDialog";
 import { EditCardDialog } from "./components/EditCardDialog";
 import { DeleteCardDialog } from "./components/DeleteCardDialog";
+import { DeleteDeckDialog } from "./components/DeleteDeckDialog";
 
 type PageProps = {
   params: Promise<{ deckId: string }>;
@@ -54,11 +55,18 @@ export default async function DeckPage({ params }: PageProps) {
                   {cards.length} card{cards.length !== 1 ? "s" : ""}
                 </p>
               </div>
-              <EditDeckDialog
-                deckId={deckId}
-                currentTitle={deck.title}
-                currentDescription={deck.description}
-              />
+              <div className="flex items-center gap-1">
+                <EditDeckDialog
+                  deckId={deckId}
+                  currentTitle={deck.title}
+                  currentDescription={deck.description}
+                />
+                <DeleteDeckDialog
+                  deckId={deckId}
+                  deckTitle={deck.title}
+                  cardCount={cards.length}
+                />
+              </div>
             </div>
           </CardHeader>
         </Card>

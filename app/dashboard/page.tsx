@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { listDecksByUserId, getCardCountsByDeckIds } from "@/db/queries";
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { CreateDeckDialog } from "./components/CreateDeckDialog";
 
 export default async function DashboardPage() {
   const { userId } = await auth();
@@ -18,12 +19,17 @@ export default async function DashboardPage() {
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-4xl">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
-          Dashboard
-        </h1>
-        <p className="mt-2 text-zinc-400">
-          Welcome back. Manage your decks and study sessions from here.
-        </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
+              Dashboard
+            </h1>
+            <p className="mt-2 text-zinc-400">
+              Welcome back. Manage your decks and study sessions from here.
+            </p>
+          </div>
+          <CreateDeckDialog />
+        </div>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {decks.length === 0 ? (

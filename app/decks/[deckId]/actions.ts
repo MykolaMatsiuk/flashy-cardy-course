@@ -3,7 +3,8 @@
 import { auth } from "@clerk/nextjs/server";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { getDeckByIdForUser, updateDeckById } from "@/db/queries";
+import { redirect } from "next/navigation";
+import { getDeckByIdForUser, updateDeckById, deleteDeckById } from "@/db/queries";
 import { insertCards, getCardByIdForUser, updateCardById, deleteCardById } from "@/db/queries/cards";
 
 // Zod schema for card creation
@@ -167,4 +168,40 @@ export async function deleteCard(input: DeleteCardInput) {
   revalidatePath(`/decks/${card.deckId}`);
 
   return { success: true };
+}
+
+// Zod schema for deck deletion
+const deleteDeckSchema = z.object({
+  deckId: z.number().int().positive("Invalid deck ID"),
+});
+
+// Type inference from Zod schema
+type DeleteDeckInput = z.infer<typeof deleteDeckSchema>;
+
+export async function deleteDeck(input: DeleteDeckInput) {
+  // Get authenticated user
+  const { userId } = await auth();
+
+  if (!userId) {
+    throw new Error("Unauthorized: You must be signed in to delete decks");
+  }
+
+  // Validate input with Zod
+  const validatedInput = deleteDeckSchema.parse(input);
+
+  // Verify user owns the deck
+  const deck = await getDeckByIdForUser(validatedInput.deckId, userId);
+
+  if (!deck) {
+    throw new Error("Deck not found or you don't have permission to delete it");
+  }
+
+  // Delete the deck (cascade delete will automatically remove all associated cards)
+  await deleteDeckById(validatedInput.deckId);
+
+  // Revalidate the dashboard to remove the deleted deck
+  revalidatePath("/dashboard");
+
+  // Redirect to dashboard after successful deletion
+  redirect("/dashboard");
 }

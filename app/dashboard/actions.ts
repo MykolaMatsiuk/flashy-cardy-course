@@ -3,7 +3,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { insertDeckReturningId } from "@/db/queries";
+import { insertDeckReturningId, listDecksByUserId } from "@/db/queries";
 
 const createDeckSchema = z.object({
   title: z.string().min(1, "Title is required").max(255, "Title is too long"),
@@ -14,10 +14,22 @@ type CreateDeckPayload = z.infer<typeof createDeckSchema>;
 
 export async function createDeck(payload: CreateDeckPayload) {
   // Get authenticated user from Clerk
-  const { userId } = await auth();
+  const { userId, has } = await auth();
 
   if (!userId) {
     throw new Error("Unauthorized");
+  }
+
+  // Check if user has the 3 deck limit (free plan)
+  const hasDeckLimit = has({ feature: "3_deck_limit" });
+
+  if (hasDeckLimit) {
+    // Count existing decks
+    const existingDecks = await listDecksByUserId(userId);
+    
+    if (existingDecks.length >= 3) {
+      throw new Error("You've reached the maximum of 3 decks on the free plan. Upgrade to Pro for unlimited decks.");
+    }
   }
 
   // Validate input with Zod

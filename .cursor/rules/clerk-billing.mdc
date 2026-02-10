@@ -1,0 +1,112 @@
+---
+alwaysApply: true
+---
+
+# Clerk Billing for B2C SaaS
+
+## Overview
+
+- **Billing provider**: All subscription and payment handling is done exclusively through **Clerk Billing**.
+- **Billing model**: B2C (Business-to-Consumer) - subscriptions are for **individual users**, not organizations.
+- **Payment processor**: Stripe is used only for payment processing; Plans and pricing are managed in the Clerk Dashboard.
+- **Beta status**: Clerk Billing is currently in Beta; APIs are experimental and may change.
+
+## Available Plans
+
+This application has the following subscription plans:
+
+- `free_user` - Free tier plan
+- `pro` - Pro tier plan
+
+## Available Features
+
+This application has the following features that can be granted to plans:
+
+- `3_deck_limit` - Limits user to 3 decks
+- `unlimited_decks` - Allows unlimited decks
+- `ai_flashcard_generation` - Enables AI-powered flashcard generation
+
+## Access Control Implementation
+
+### Using `has()` Method (Server-side)
+
+The `has()` method is available on the `auth` object and checks if a user has access to a specific Plan or Feature.
+
+**Check for a Plan:**
+
+```typescript
+import { auth } from '@clerk/nextjs/server'
+
+const { has } = await auth()
+const hasProPlan = has({ plan: 'pro' })
+```
+
+**Check for a Feature:**
+
+```typescript
+import { auth } from '@clerk/nextjs/server'
+
+const { has } = await auth()
+const hasUnlimitedDecks = has({ feature: 'unlimited_decks' })
+const hasAIGeneration = has({ feature: 'ai_flashcard_generation' })
+```
+
+### Using `<Protect>` Component (Client & Server)
+
+The `<Protect>` component conditionally renders content based on Plan or Feature access. Use the `fallback` prop to show alternative content when access is denied.
+
+**Protect by Plan:**
+
+```tsx
+import { Protect } from '@clerk/nextjs'
+
+<Protect
+  plan="pro"
+  fallback={<p>Upgrade to Pro to access this feature.</p>}
+>
+  <ProFeatureContent />
+</Protect>
+```
+
+**Protect by Feature:**
+
+```tsx
+import { Protect } from '@clerk/nextjs'
+
+<Protect
+  feature="ai_flashcard_generation"
+  fallback={<p>This feature requires a Pro subscription.</p>}
+>
+  <AIGenerationButton />
+</Protect>
+```
+
+## Best Practices
+
+- Always check Plan or Feature access on the **server side** before performing privileged operations.
+- Use Feature-based checks rather than Plan-based checks when possible for more flexible access control.
+- Provide clear `fallback` content in `<Protect>` components to guide users to upgrade.
+- Use the `<PricingTable />` component from `@clerk/nextjs` to display subscription options.
+- Remember that Billing is in Beta - pin SDK versions to avoid breaking changes.
+
+## Pricing Page
+
+Create a dedicated pricing page using the `<PricingTable />` component:
+
+```tsx
+import { PricingTable } from '@clerk/nextjs'
+
+export default function PricingPage() {
+  return (
+    <div style={{ maxWidth: '800px', margin: '0 auto', padding: '0 1rem' }}>
+      <PricingTable />
+    </div>
+  )
+}
+```
+
+## Integration with Other Rules
+
+- Billing checks should be combined with **Clerk authentication** (see auth-clerk-usage.mdc).
+- Any server actions that depend on Plan/Feature access must validate using `has()` **before** performing operations.
+- Follow the data validation patterns (see server-data-and-validation.mdc) when processing billing-related inputs.

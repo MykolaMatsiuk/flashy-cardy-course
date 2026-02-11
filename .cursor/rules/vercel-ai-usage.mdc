@@ -1,0 +1,137 @@
+---
+description: Guidelines for using Vercel AI SDK for AI-powered flashcard generation
+---
+
+# Vercel AI SDK for Flashcard Generation
+
+## Overview
+
+- **AI Library**: This project uses the **Vercel AI SDK** (npm package `ai`) for all AI-powered features.
+- **Provider**: OpenAI is the AI provider used for flashcard generation.
+- **Pattern**: Use `generateText` with structured output via `Output.object()` for type-safe, validated responses.
+- **Access Control**: AI flashcard generation is **only available to users with the `pro` plan** who have the `ai_flashcard_generation` feature enabled.
+
+## Flashcard Generation Pattern
+
+Use the following pattern to generate an array of flashcards with front and back properties:
+
+```typescript
+import { generateText, Output } from "ai";
+import { z } from "zod";
+
+const { output } = await generateText({
+  model: openai("gpt-4o"), // or your configured OpenAI model
+  output: Output.object({
+    schema: z.object({
+      flashcards: z.array(
+        z.object({
+          front: z.string(),
+          back: z.string(),
+        }),
+      ),
+    }),
+  }),
+  prompt:
+    "Generate 10 flashcards about [topic]. Each flashcard should have a question on the front and answer on the back.",
+});
+
+// Access the generated flashcards
+const cards = output.flashcards;
+```
+
+## Key Principles
+
+- **Structured Output**: Always use `Output.object()` with a Zod schema to ensure type-safe, validated AI responses.
+- **Schema Definition**: Define the exact structure you expect from the AI using Zod schemas.
+- **Type Safety**: The `output` object will be typed according to your Zod schema automatically.
+- **Integration with Validation**: The Zod schemas used for AI output should align with your server action validation schemas.
+
+## Server Action Integration
+
+When implementing AI flashcard generation in a server action:
+
+1. Validate user inputs with Zod (topic, number of cards, etc.)
+2. Call `generateText` with structured output
+3. The AI output is already validated by its Zod schema
+4. Insert the generated flashcards into the database using helpers from `db/queries`
+
+```typescript
+"use server";
+
+import { generateText, Output } from "ai";
+import { z } from "zod";
+import { auth } from "@clerk/nextjs/server";
+import { openai } from "@ai-sdk/openai";
+
+const inputSchema = z.object({
+  topic: z.string().min(1),
+  numberOfCards: z.number().min(1).max(50),
+  deckId: z.string(),
+});
+
+export async function generateFlashcards(input: z.infer<typeof inputSchema>) {
+  // Validate input
+  const { topic, numberOfCards, deckId } = inputSchema.parse(input);
+
+  // Check auth and ownership
+  const { userId, has } = await auth();
+
+  if (!userId) throw new Error("Unauthorized");
+
+  // Check for AI flashcard generation feature (pro plan only)
+  if (!has({ feature: 'ai_flashcard_generation' })) {
+    throw new Error('AI flashcard generation requires a Pro subscription');
+  }
+
+  // Generate flashcards with AI
+  const { output } = await generateText({
+    model: openai("gpt-4o"),
+    output: Output.object({
+      schema: z.object({
+        flashcards: z.array(
+          z.object({
+            front: z.string(),
+            back: z.string(),
+          }),
+        ),
+      }),
+    }),
+    prompt: `Generate ${numberOfCards} flashcards about ${topic}. Each flashcard should have a clear question on the front and a concise answer on the back.`,
+  });
+
+  // Insert into database via db/queries helper
+  // (implementation depends on your db/queries structure)
+}
+```
+
+## Best Practices
+
+- **Always check feature access**: Use `has({ feature: 'ai_flashcard_generation' })` in server actions before generating flashcards
+- **Protect UI elements**: Wrap AI generation buttons/forms in `<Protect feature="ai_flashcard_generation" fallback={...}>` components
+- Always specify the number of items you want in your prompt
+- Make prompts clear and specific about the expected format
+- Use appropriate OpenAI models (e.g., `gpt-4o` for quality, `gpt-3.5-turbo` for speed/cost)
+- Handle errors appropriately (API failures, rate limits, etc.)
+- Consider streaming for better UX with `streamText` if generating large amounts of content
+
+## UI Protection Example
+
+Protect AI generation UI elements so only Pro users with the feature can see them:
+
+```tsx
+import { Protect } from '@clerk/nextjs'
+
+<Protect
+  feature="ai_flashcard_generation"
+  fallback={
+    <div>
+      <p>AI flashcard generation is a Pro feature.</p>
+      <a href="/pricing">Upgrade to Pro</a>
+    </div>
+  }
+>
+  <Button onClick={handleAIGenerate}>
+    Generate Flashcards with AI
+  </Button>
+</Protect>
+```

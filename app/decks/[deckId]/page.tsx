@@ -9,6 +9,7 @@ import { EditDeckDialog } from "./components/EditDeckDialog";
 import { EditCardDialog } from "./components/EditCardDialog";
 import { DeleteCardDialog } from "./components/DeleteCardDialog";
 import { DeleteDeckDialog } from "./components/DeleteDeckDialog";
+import { GenerateCardsWithAI } from "./components/GenerateCardsWithAI";
 
 type PageProps = {
   params: Promise<{ deckId: string }>;
@@ -32,7 +33,7 @@ export default async function DeckPage({ params }: PageProps) {
     notFound();
   }
 
-  const cards = await listCardsByDeckId(deckId);
+  const cards = await listCardsByDeckId(deckId, userId);
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col px-4 py-8 sm:px-6 lg:px-8">
@@ -79,6 +80,10 @@ export default async function DeckPage({ params }: PageProps) {
                 <Link href={`/decks/${deckId}/study`}>Study Deck</Link>
               </Button>
             )}
+            <GenerateCardsWithAI 
+              deckId={deckId} 
+              hasDescription={!!deck.description}
+            />
             <AddCardDialog deckId={deckId} />
           </div>
         </div>

@@ -27,7 +27,7 @@ export default async function StudyPage({ params }: PageProps) {
     notFound();
   }
 
-  const cards = await listCardsByDeckId(deckId);
+  const cards = await listCardsByDeckId(deckId, userId);
 
   if (cards.length === 0) {
     redirect(`/decks/${deckId}`);
